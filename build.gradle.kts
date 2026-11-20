@@ -16,10 +16,10 @@
 
 plugins {
     application
-    kotlin("jvm") version "2.4.20"
-    kotlin("plugin.serialization") version "2.4.20"
+    kotlin("jvm") version "2.4.21"
+    kotlin("plugin.serialization") version "2.4.21"
     id("com.github.gmazzo.buildconfig") version "6.1.2"
-    id("io.ktor.plugin") version "3.6.0"
+    id("io.ktor.plugin") version "3.6.1"
 }
 
 group = "com.sandrabot"
@@ -44,13 +44,13 @@ dependencies {
         exclude(module = "tink")
     }
 
-    implementation("ch.qos.logback:logback-classic:1.6.4")
-    implementation("io.sentry:sentry-logback:8.58.0")
+    implementation("ch.qos.logback:logback-classic:1.6.8")
+    implementation("io.sentry:sentry-logback:8.65.0")
     implementation("net.jodah:expiringmap:0.5.11")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("org.reflections:reflections:0.10.2")
-    implementation("redis.clients:jedis:8.0.1")
+    implementation("redis.clients:jedis:8.0.2")
 
     runtimeOnly(kotlin("scripting-jsr223"))
 }
