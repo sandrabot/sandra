@@ -364,7 +364,7 @@
     },
     "softban": {
       "name": "softban",
-      "description": "gently ban someone, deletes their recent messages",
+      "description": "gently ban someone & delete their recent messages",
       "no_self": "you can't softban yourself, that would be too much fun",
       "already_banned": "**%1$s** is already banned from this server; **%2$s**",
       "no_owner": "sorry to rain on your parade, but you can't softban the server owner",

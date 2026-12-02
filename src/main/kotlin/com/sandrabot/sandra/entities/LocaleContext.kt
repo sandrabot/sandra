@@ -21,9 +21,12 @@ import net.dv8tion.jda.api.entities.Guild
 import net.dv8tion.jda.api.interactions.DiscordLocale
 
 /**
- * Utility class for conveniently handling translations.
+ * Utility class for conveniently handling content and keeping context between translations.
  */
 class LocaleContext(val locale: DiscordLocale, val root: String? = null) {
+
+    // this value is used often, we can save it instead of recreating it every time
+    private val javaLocale = locale.toLocale()
 
     constructor(guild: Guild?, locale: DiscordLocale, root: String? = null) : this(
         when {
@@ -34,34 +37,27 @@ class LocaleContext(val locale: DiscordLocale, val root: String? = null) {
     )
 
     /**
-     * Creates a new context with the specified root appended to the existing root.
-     */
-    fun withRoot(newRoot: String?) = LocaleContext(locale, "$root.$newRoot")
-
-    /**
-     * Returns the unchanged string template from the translation.
-     * If [withRoot] is `true`, the context root will be prefixed to the [name].
+     * Creates a new context with the specified [newRoot] appended to the existing [root].
+     * Useful for creating sub-contexts.
      *
-     * @see get
-     * @see getAny
+     * @return A new [LocaleContext] instance with the updated root.
      */
-    fun getTemplate(name: String, withRoot: Boolean): String {
-        val path = if (root == null || !withRoot) name else "$root.$name"
-        return ContentStore[locale, path]
-    }
+    fun withRoot(newRoot: String) = LocaleContext(locale, append(newRoot))
 
     /**
-     * Formats the translation template at [root] + [name] with the [args].
+     * Retrieve content using the [root] and [path], then format it using [args] and the [locale].
      *
      * @see getAny
      */
-    operator fun get(name: String, vararg args: Any?) = getTemplate(name, true).format(locale.toLocale(), *args)
+    operator fun get(path: String, vararg args: Any?) = ContentStore[locale, append(path)].format(javaLocale, *args)
 
     /**
-     * Formats any translation template at [name], without the root.
+     * Retrieve and format any string template at [path], without using the root.
      *
      * @see get
      */
-    fun getAny(name: String, vararg args: Any?) = getTemplate(name, false).format(locale.toLocale(), *args)
+    fun getAny(path: String, vararg args: Any?) = ContentStore[locale, path].format(javaLocale, *args)
+
+    private fun append(path: String): String = if (root.isNullOrEmpty()) path else "$root.$path"
 
 }

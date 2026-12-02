@@ -82,7 +82,7 @@ class MessageListener(private val sandra: Sandra) : CoroutineEventListener {
         // TODO Feature: AFK Messages
 
         // Feature: Server Experience
-        if (guildConfig.experienceEnabled && memberConfig.canExperience() && channelConfig.experienceEnabled) {
+        if (guildConfig.experienceEnabled && channelConfig.experienceEnabled && memberConfig.canExperience()) {
             // Award a random amount of experience between 15 and 25
             // Multiply the amount based on the multiplier configuration
             val multiplier = guildConfig.computeMultiplier(channelConfig)
