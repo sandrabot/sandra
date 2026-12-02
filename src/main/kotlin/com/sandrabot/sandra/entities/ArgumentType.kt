@@ -76,7 +76,8 @@ enum class ArgumentType(val optionType: OptionType) {
     MEMBER(OptionType.USER),
 
     /**
-     * Resolves mentionable entities [net.dv8tion.jda.api.entities.Role] and [net.dv8tion.jda.api.entities.User].
+     * Resolves mentionable entities [net.dv8tion.jda.api.entities.Role],
+     * [net.dv8tion.jda.api.entities.User], and [net.dv8tion.jda.api.entities.Member].
      */
     MENTIONABLE(OptionType.MENTIONABLE),
 

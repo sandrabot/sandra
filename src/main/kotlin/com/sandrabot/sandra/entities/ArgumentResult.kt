@@ -35,7 +35,9 @@ import kotlin.time.Duration
 class ArgumentResult(val results: Map<String, Any>) {
 
     /**
-     * Additional way to check if an argument was parsed other than the elvis operator.
+     * Additional way to check if an argument is present, other than the Elvis operator.
+     *
+     * @return `true` if the argument is present, `false` otherwise.
      */
     operator fun contains(name: String): Boolean = name in results
 
@@ -43,7 +45,7 @@ class ArgumentResult(val results: Map<String, Any>) {
      * Returns the argument with the [name] cast as [T].
      * * If the wrong type is expected, a casting exception will be thrown.
      *   This is intended to help you find possible bugs.
-     * * If the argument was not parsed or failed to parse, `null` will be returned.
+     * * If the argument is missing or failed to parse, `null` will be returned.
      */
     inline fun <reified T> get(name: String): T? = if (name in results) results[name] as T else null
 

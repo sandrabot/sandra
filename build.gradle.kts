@@ -16,10 +16,10 @@
 
 plugins {
     application
-    kotlin("jvm") version "2.3.20"
-    kotlin("plugin.serialization") version "2.3.20"
-    id("com.github.gmazzo.buildconfig") version "6.0.9"
-    id("io.ktor.plugin") version "3.4.3"
+    kotlin("jvm") version "2.4.21"
+    kotlin("plugin.serialization") version "2.4.21"
+    id("com.github.gmazzo.buildconfig") version "6.1.2"
+    id("io.ktor.plugin") version "3.6.2"
 }
 
 group = "com.sandrabot"
@@ -38,19 +38,20 @@ dependencies {
     implementation("io.ktor:ktor-server-status-pages")
     implementation("io.ktor:ktor-serialization-kotlinx-json")
 
-    implementation("club.minnced:jda-ktx:0.14.2")
-    implementation("net.dv8tion:JDA:6.4.1") {
+    implementation("club.minnced:jda-ktx:0.15.0")
+    implementation("net.dv8tion:JDA:6.7.0") {
         exclude(module = "opus-java")
         exclude(module = "tink")
     }
 
-    implementation("ch.qos.logback:logback-classic:1.5.32")
-    implementation("io.sentry:sentry-logback:8.40.0")
+    implementation("ch.qos.logback:logback-classic:1.6.8")
+    implementation("com.github.terrakok:fuzzykot:1.0.0")
+    implementation("io.sentry:sentry-logback:8.66.0")
     implementation("net.jodah:expiringmap:0.5.11")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("org.reflections:reflections:0.10.2")
-    implementation("redis.clients:jedis:7.5.0")
+    implementation("redis.clients:jedis:8.1.0")
 
     runtimeOnly(kotlin("scripting-jsr223"))
 }

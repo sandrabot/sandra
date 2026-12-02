@@ -1,11 +1,11 @@
 /*
- * Copyright 2017-2024 Avery Carroll and Logan Devecka
+ * Copyright 2026 Avery Carroll, Logan Devecka, and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -25,7 +25,6 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -44,7 +43,6 @@ class LastRequestManager(private val sandra: Sandra) {
     private val cache: ExpiringMap<Int, JsonObject> =
         ExpiringMap.builder().expirationPolicy(ExpirationPolicy.CREATED).expiration(30, TimeUnit.SECONDS).build()
 
-    @OptIn(ExperimentalSerializationApi::class)
     private val json = Json {
         decodeEnumsCaseInsensitive = true
         ignoreUnknownKeys = true

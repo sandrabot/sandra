@@ -84,8 +84,11 @@ class AccessManager(private val sandra: Sandra) {
      * Save current restrictions to the database if applicable.
      */
     fun shutdown() {
-        if (restrictedMap.isEmpty()) sandra.redis - REDIS_ACCESS else
-        sandra.redis[REDIS_ACCESS] = Json.encodeToString(restrictedMap)
+        // delete the access key from redis if there are no restrictions
+        if (restrictedMap.isEmpty()) sandra.redis - REDIS_ACCESS else {
+            // otherwise, save the latest restrictions to redis
+            sandra.redis[REDIS_ACCESS] = Json.encodeToString(restrictedMap)
+        }
     }
 
     private companion object {
