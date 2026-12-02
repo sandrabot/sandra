@@ -22,6 +22,7 @@ import com.sandrabot.sandra.events.CommandEvent
 import com.sandrabot.sandra.events.asEphemeral
 import com.sandrabot.sandra.utils.canReputation
 import com.sandrabot.sandra.utils.format
+import com.sandrabot.sandra.utils.validateTargetUser
 import kotlin.time.Duration.Companion.seconds
 
 @Suppress("unused")
@@ -37,20 +38,7 @@ class Reputation : Command(arguments = "[@user]") {
             return
         }
 
-        // user is guaranteed to be non-null since it's required
-        val targetUser = event.arguments.user()!!
-        // prevent bots from receiving rep and creating data profiles
-        if (targetUser.isBot || targetUser.isSystem) {
-            event.replyNotice(event.get("no_bots")).asEphemeral().queue()
-            return
-        }
-
-        // don't allow the user to give reputation to themselves either
-        if (targetUser == event.user) {
-            event.replyNotice(event.get("no_self")).asEphemeral().queue()
-            return
-        }
-
+        val targetUser = event.validateTargetUser() ?: return
         // increment the reputation of the target user
         val targetConfig = event.sandra.config[targetUser].apply { reputation++ }
         // update the current user's reputation timer

@@ -425,6 +425,28 @@
       ],
       "heads": "heads",
       "tails": "tails"
+    },
+    "transfer": {
+      "name": "transfer",
+      "description": "send your hard earned cash to someone else",
+      "confirmation": "# %1$s are you sure?\nplease confirm that you want to send $%2$s to %3$s",
+      "no_bots": "you can't send money to bots, what are they going to do with it?",
+      "no_self": "how are you gonna send cash to yourself? pick someone else",
+      "no_funds": "you don't even have that much money in your account, maybe check your balance first?",
+      "success": "# %1$s transfer completed\nyou sent $%2$s to %3$s, your remaining balance is $%4$s",
+      "confirm": "yes, full send",
+      "cancel": "no, never mind",
+      "expire": "-# this message will expire %1$s",
+      "arguments": {
+        "amount": {
+          "name": "amount",
+          "description": "the amount you want to give away"
+        },
+        "user": {
+          "name": "user",
+          "description": "the person taking your money"
+        }
+      }
     }
   }
 }
