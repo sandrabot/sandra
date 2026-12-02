@@ -1,11 +1,11 @@
 /*
- * Copyright 2017-2024 Avery Carroll and Logan Devecka
+ * Copyright 2026 Avery Carroll, Logan Devecka, and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -36,32 +36,43 @@ data class GuildConfig(override val id: Long) : Configuration() {
 
     @SerialName("auto_roles")
     var autoRolesEnabled: Boolean = true
+
     @SerialName("save_roles")
     var saveRolesEnabled: Boolean = true
+
     @SerialName("delay_roles")
     var delayDefaultRoles: Boolean = true
+
     @SerialName("default_roles")
     val defaultRoles = mutableSetOf<Long>()
+
     @SerialName("revoked_roles")
     val revokedRoles = mutableSetOf<Long>()
+
     @SerialName("bot_role")
     var defaultBotRole: Long = 0L
 
     @SerialName("experience")
     var experienceEnabled: Boolean = true
+
     @SerialName("compounds")
     var experienceCompounds: Boolean = true
+
     @SerialName("multiplier")
     var experienceMultiplier: Double = 1.0
+
     @SerialName("notify")
     var experienceNotifyEnabled: Boolean = false
+
     @SerialName("notify_template")
     var experienceNotifyTemplate: String? = null
+
     @SerialName("notify_channel")
     var experienceNotifyChannel: Long = 0L
 
     @SerialName("last_upvote")
     var lastUpvoteEmoji: String? = null
+
     @SerialName("last_downvote")
     var lastDownvoteEmoji: String? = null
 

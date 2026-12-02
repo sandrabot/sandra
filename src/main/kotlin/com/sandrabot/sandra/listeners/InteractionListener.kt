@@ -60,7 +60,7 @@ class InteractionListener(private val sandra: Sandra) : CoroutineEventListener {
         else "${event.channel.name} [${event.channel.id}] | ${event.guild.name} [${event.guild.id}]"
         LOGGER.info("$path | ${event.user.name} [${event.user.id}] | $channel | ${slashEvent.commandString}")
 
-        // and the next thing is gonna be checking with the access manager
+        // the next thing is checking with the access manager
         if (event.isAccessRestricted() && !event.isOwner) {
             event.replyNotice(event.getAny("core.restricted")).asEphemeral().queue()
             return

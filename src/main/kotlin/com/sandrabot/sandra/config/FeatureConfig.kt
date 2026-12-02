@@ -36,4 +36,4 @@ data class FeatureConfig(
      */
     val feedbackChannel: Long = 0L,
 
-    )
+)

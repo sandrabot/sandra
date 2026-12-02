@@ -1,11 +1,11 @@
 /*
- * Copyright 2017-2024 Avery Carroll and Logan Devecka
+ * Copyright 2026 Avery Carroll, Logan Devecka, and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -36,7 +36,7 @@ import kotlin.time.Duration.Companion.seconds
  * Retrieves, stores, and caches configuration data for users and guilds.
  *
  * Whenever a configuration is accessed, it is assumed that the data may have been updated by the calling code.
- * Every 30 seconds, the recently accessed records will be sent to redis for storage.
+ * Every 30 seconds, the recently accessed records will be sent to Redis for storage.
  *
  * Objects expire from cache **1 hour** after they were last accessed to reduce the memory footprint.
  */
