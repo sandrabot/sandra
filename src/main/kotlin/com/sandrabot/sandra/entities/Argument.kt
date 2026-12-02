@@ -192,7 +192,6 @@ private fun parseCommand(event: CommandEvent, argument: Argument): Command? {
     // fuzzy search the command names using the argument as the query
     val key = commands.keys.extractOne(option.asString.lowercase(), scorer = { s1, s2 -> Levenshtein.ratio(s1, s2) })
     return commands[key?.referent]
-
 }
 
 private fun parseDuration(event: CommandEvent, argument: Argument): Duration? {
