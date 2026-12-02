@@ -42,7 +42,11 @@ import kotlin.time.Duration.Companion.seconds
  */
 class ConfigurationManager(private val sandra: Sandra) : Service(30.seconds), ExpirationListener<Long, Configuration> {
 
-    private val json = Json { encodeDefaults = true }
+    private val json = Json {
+        ignoreUnknownKeys = sandra.settings.development
+        encodeDefaults = true
+    }
+
     private val accessedKeys = mutableSetOf<Long>()
     private val configMap: ExpiringMap<Long, Configuration> =
         ExpiringMap.builder().expirationPolicy(ExpirationPolicy.ACCESSED).expiration(1, TimeUnit.HOURS)
