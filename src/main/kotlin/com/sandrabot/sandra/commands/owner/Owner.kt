@@ -1,11 +1,11 @@
 /*
- * Copyright 2017-2026 Avery Carroll and Logan Devecka
+ * Copyright 2026 Avery Carroll, Logan Devecka, and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -24,6 +24,9 @@ import com.sandrabot.sandra.events.asEphemeral
 import com.sandrabot.sandra.utils.awardExperience
 import com.sandrabot.sandra.utils.format
 import dev.minn.jda.ktx.coroutines.await
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.slf4j.LoggerFactory
 import java.io.File
 import kotlin.system.exitProcess
@@ -36,46 +39,101 @@ class Owner : Command() {
     override suspend fun execute(event: CommandEvent) = Unit
 
     /**
-     * Updates the avatar for the bot account that's currently signed in.
+     * Update the avatar for the currently signed-in account.
      */
     class Avatar : Command(arguments = "[@image:attachment]") {
         override suspend fun execute(event: CommandEvent) {
-            event.deferReply(ephemeral = true).await()
+            // acknowledge the interaction before continuing, it might take some time
+            event.deferReply().await()
+            // quick and dirty check to see if the attachment is probably an image
             val attachment = event.arguments.attachment("image")!!.takeIf { it.isImage } ?: run {
-                event.sendMessage("attachment must be an image").queue()
+                event.sendFailure("attachment must be an image").queue()
                 return
             }
+            // check the reported file size before attempting to retrieve it
+            if (attachment.size shr 20 >= 10) {
+                event.sendFailure("image must be smaller than 10mb").queue()
+                return
+            }
+            // attempt to download the image as an icon for easy uploading
             val image = try {
                 attachment.proxy.downloadAsIcon().awaitFuture()
-            } catch (e: Exception) {
-                event.sendMessage("download failed: ${e.message}").queue()
+            } catch (t: Throwable) {
+                if (t is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
+                event.sendFailure("download failed: ${t.message}").queue()
                 return
             }
-            event.jda.selfUser.manager.setAvatar(image).flatMap { event.sendMessage("that should do the trick!") }
-                .onErrorFlatMap { event.sendMessage("upload failed: ${it.message}") }.queue()
+            // upload the new image and respond whether it was successful or not
+            event.jda.selfUser.manager.setAvatar(image).flatMap {
+                event.sendSuccess("that should do the trick!")
+            }.onErrorFlatMap { event.sendFailure("upload failed: ${it.message}") }.queue()
         }
     }
 
+    /**
+     * Download all emojis from the target guild.
+     */
     class Emojis : Command(arguments = "[@guild:text]") {
         override suspend fun execute(event: CommandEvent) {
-            val guild = event.arguments.text("guild")?.let { event.sandra.shards.getGuildById(it) } ?: run {
-                event.reply("couldn't access guild").queue()
+            // check against the cache to verify the guild exists and is accessible
+            val guild = event.sandra.shards.getGuildById(event.arguments.text("guild")!!) ?: run {
+                event.replyFailure("couldn't access guild").queue()
                 return
             }
+            // attempt to retrieve all available emojis from the guild
             val emojis = guild.retrieveEmojis().await() ?: run {
-                event.reply("couldn't access emojis").queue()
+                event.replyFailure("couldn't access emojis").queue()
                 return
             }
-            val folder = File("${guild.id}/")
-            if (folder.exists() && folder.isDirectory && folder.canRead() && folder.canWrite() || folder.mkdir()) {
-                val message = event.replyEmoji(Emotes.LOADING, "downloading **${guild.name}** emojis... (**${emojis.size}**)").await()
+            // check if the list of emojis is empty
+            if (emojis.isEmpty()) {
+                event.replyFailure("no emojis available").queue()
+                return
+            }
+            val folder = File("emojis/${guild.id}/")
+            // make sure that we can access the folder we're going to save the files to, otherwise try to make one
+            if (folder.exists() && folder.isDirectory && folder.canRead() && folder.canWrite() || folder.mkdirs()) {
+                // send a message to indicate that the download has started, along with the total number of emojis
+                event.replyEmoji(Emotes.LOADING, "downloading **${guild.name}** emojis... (**${emojis.size}**)").await()
                 for (emoji in emojis) {
-                    val extension = if (emoji.isAnimated) "gif" else "png"
-                    emoji.image.downloadToFile(File("${guild.id}/${emoji.name}.$extension")).awaitFuture()
+                    // it appears that every emoji url will return a webp now, regardless of isAnimated
+                    emoji.image.downloadToFile(folder.resolve("${emoji.name}.webp")).awaitFuture()
                 }
-                val fileSize = (folder.listFiles()?.sumOf { it.readBytes().size } ?: 0) shr 10
-                message.editOriginal("download complete (**${folder.list()?.size}** files, ${fileSize.format()}kB)").queue()
-            } else event.reply("couldn't access folder").queue()
+                val folderList = folder.listFiles() ?: emptyArray()
+                val folderSize = folderList.sumOf { it.length() } shr 10
+                val content = "download complete (${folderList.size.format()} files, ${folderSize.format()}kB)"
+                // edit the original download message with the completed statistics
+                event.hook.editOriginal("${Emotes.SUCCESS} $content").queue()
+            } else event.replyFailure("couldn't access folder").queue()
+        }
+    }
+
+    /**
+     * Leave a particular guild.
+     */
+    class Leave : Command(arguments = "[@guild:text]") {
+        override suspend fun execute(event: CommandEvent) {
+            val guild = event.sandra.shards.getGuildById(event.arguments.text("guild")!!) ?: run {
+                event.replyFailure("couldn't access guild").queue()
+                return
+            }
+            guild.leave().flatMap { event.replySuccess("left guild ${guild.name}") }.onErrorFlatMap {
+                event.replyFailure("couldn't leave guild")
+            }.queue()
+        }
+    }
+
+    /**
+     * Create a list of all current guilds.
+     */
+    class List : Command() {
+        override suspend fun execute(event: CommandEvent) {
+            val list = event.sandra.shards.guildCache.sortedByDescending { it.memberCount }.joinToString("\n") {
+                "%19d %,7d %s".format(it.idLong, it.memberCount, it.name)
+            }
+            event.reply("```\n$list\n```").queue()
         }
     }
 
@@ -139,6 +197,5 @@ class Owner : Command() {
             event.reply("trace logging enabled").asEphemeral().queue()
         }
     }
-
 
 }

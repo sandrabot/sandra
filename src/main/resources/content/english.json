@@ -249,13 +249,27 @@
       },
       "emojis": {
         "name": "emojis",
-        "description": "download emojis from a guild",
+        "description": "download all emojis from a guild",
         "arguments": {
           "guild": {
             "name": "guild",
             "description": "server id"
           }
         }
+      },
+      "leave": {
+        "name": "leave",
+        "description": "leave a particular guild",
+        "arguments": {
+          "guild": {
+            "name": "guild",
+            "description": "server id"
+          }
+        }
+      },
+      "list": {
+        "name": "list",
+        "description": "list all guilds for the current account"
       },
       "levels": {
         "name": "levels",
@@ -273,7 +287,7 @@
       },
       "log": {
         "name": "log",
-        "description": "lol idk what this is",
+        "description": "nobody will ever see this",
         "debug": {
           "name": "debug",
           "description": "enable debug logging"
