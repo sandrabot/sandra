@@ -16,10 +16,13 @@
 
 package com.sandrabot.sandra.entities
 
+import com.github.terrakok.fuzzykot.Levenshtein
+import com.github.terrakok.fuzzykot.extractOne
 import com.sandrabot.sandra.constants.Category
 import com.sandrabot.sandra.events.CommandEvent
 import com.sandrabot.sandra.exceptions.MissingArgumentException
-import com.sandrabot.sandra.utils.removeExtraSpaces
+import com.sandrabot.sandra.utils.getCategoryName
+import com.sandrabot.sandra.utils.getCommandFullName
 import net.dv8tion.jda.api.entities.channel.concrete.NewsChannel
 import net.dv8tion.jda.api.entities.channel.concrete.StageChannel
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel
@@ -63,7 +66,7 @@ class Argument internal constructor(
  *  * The name can be used to describe the argument in usage prompts.
  *    * If the name is present, the colon must also be present to separate the name and type.
  *  * The type is the name of any entry in the [ArgumentType] enum.
- *  * The options are a comma delimited list of values a user may pick.
+ *  * The options are a comma-delimited list of values a user may pick.
  *    * If not empty, these are the only possible values.
  *    * When command data is serialized, the name of the value will be pulled from locale data by index.
  *    * You may only define a maximum of 25 options due to a restriction applied by Discord.
@@ -98,8 +101,8 @@ fun compileArguments(tokens: String): List<Argument> {
         // figure out if options are applicable and validate them
         val options = if (rawOptions.isEmpty()) emptyList() else when (type.optionType) {
             // only argument types with text, integer, and double value types may use options
-            OptionType.STRING, OptionType.INTEGER, OptionType.NUMBER -> rawOptions.lowercase().split(',').distinct()
-                .take(25).let { list ->
+            OptionType.STRING, OptionType.INTEGER, OptionType.NUMBER -> {
+                rawOptions.lowercase().split(',').distinct().take(25).let { list ->
                     when (type.optionType) {
                         OptionType.STRING -> list
                         OptionType.INTEGER -> list.map(String::toLongOrNull)
@@ -109,12 +112,14 @@ fun compileArguments(tokens: String): List<Argument> {
                         if (null in mappedList) throw IllegalArgumentException("Illegal option type in $text")
                     }
                 }
+            }
 
             else -> throw IllegalArgumentException("Argument type $type cannot use options in $text")
         }
 
         // the name must always be lowercase
         val name = rawName.ifEmpty { type.name }.lowercase()
+
         // arguments must have distinct names, throw if there's any duplicates
         if (arguments.any { name == it.name }) throw IllegalArgumentException("Duplicate argument name already in use $text")
 
@@ -156,7 +161,9 @@ fun parseArguments(event: CommandEvent, arguments: List<Argument>): ArgumentResu
             ArgumentType.DURATION -> parseDuration(event, argument)
             ArgumentType.EMOJI -> parseEmoji(event, argument)
         }
+        // throw if we're missing a required argument
         if (argument.isRequired && value == null) throw MissingArgumentException(event, argument)
+        // append non-null values to the parsed arguments map
         if (value != null) parsed[argument.name] = value
     }
     return ArgumentResult(parsed)
@@ -172,19 +179,20 @@ private inline fun <reified T : GuildChannel> parseChannels(event: CommandEvent,
 private fun parseCategory(event: CommandEvent, argument: Argument): Category? {
     val option = findOption(event, argument) ?: return null
     // allow the categories to be searched by their localized names
-    val categories = Category.entries.associateBy { event.getAny("core.categories.${it.displayName}") }
-    // since we don't support fuzzy searching, the option is the key
-    return categories[option.asString.lowercase()]
+    val categories = Category.entries.associateBy { event.localeContext.getCategoryName(it) }
+    // fuzzy search the category names using the argument as the query
+    val key = categories.keys.extractOne(option.asString.lowercase(), scorer = { s1, s2 -> Levenshtein.ratio(s1, s2) })
+    return categories[key?.referent]
 }
 
 private fun parseCommand(event: CommandEvent, argument: Argument): Command? {
     val option = findOption(event, argument) ?: return null
     // all commands can be searched by their localized names
-    val commands = event.sandra.commands.values.associateBy { command ->
-        command.readablePaths.joinToString(" ", transform = event::getAny)
-    }
-    // since we don't support fuzzy searching, the option is the key
-    return commands[option.asString.lowercase().removeExtraSpaces()]
+    val commands = event.sandra.commands.values.associateBy { event.localeContext.getCommandFullName(it) }
+    // fuzzy search the command names using the argument as the query
+    val key = commands.keys.extractOne(option.asString.lowercase(), scorer = { s1, s2 -> Levenshtein.ratio(s1, s2) })
+    return commands[key?.referent]
+
 }
 
 private fun parseDuration(event: CommandEvent, argument: Argument): Duration? {
@@ -196,6 +204,7 @@ private fun parseDuration(event: CommandEvent, argument: Argument): Duration? {
     // this is sadly the most straightforward way to parse the duration, as
     // the spaces are required when parsing but optional in the regex
     val duration = Duration.parseOrNull("${days}d ${hours}h ${minutes}m ${seconds}s")
+    // only allow positive durations, 0 is treated as a parsing error
     return duration?.let { if (it.inWholeSeconds > 0) duration else null }
 }
 

@@ -19,7 +19,7 @@ plugins {
     kotlin("jvm") version "2.4.21"
     kotlin("plugin.serialization") version "2.4.21"
     id("com.github.gmazzo.buildconfig") version "6.1.2"
-    id("io.ktor.plugin") version "3.6.1"
+    id("io.ktor.plugin") version "3.6.2"
 }
 
 group = "com.sandrabot"
@@ -45,12 +45,13 @@ dependencies {
     }
 
     implementation("ch.qos.logback:logback-classic:1.6.8")
-    implementation("io.sentry:sentry-logback:8.65.0")
+    implementation("com.github.terrakok:fuzzykot:1.0.0")
+    implementation("io.sentry:sentry-logback:8.66.0")
     implementation("net.jodah:expiringmap:0.5.11")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("org.reflections:reflections:0.10.2")
-    implementation("redis.clients:jedis:8.0.2")
+    implementation("redis.clients:jedis:8.1.0")
 
     runtimeOnly(kotlin("scripting-jsr223"))
 }
