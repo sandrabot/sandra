@@ -67,6 +67,7 @@ import net.dv8tion.jda.api.exceptions.ErrorHandler
 import net.dv8tion.jda.api.exceptions.ErrorResponseException
 import net.dv8tion.jda.api.requests.ErrorResponse
 import net.dv8tion.jda.api.utils.messages.MessageCreateData
+import org.slf4j.LoggerFactory
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -156,6 +157,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
             val channel = guild.getGuildChannelById(id) ?: config.channels.remove(id)
             // verify that messages can be sent to this channel
             if (channel !is GuildMessageChannel || !channel.canTalk()) continue
+            LOGGER.debug("Dispatching event message {} | {} | {} | {}", eventType, channel, guild, message.content)
             channel.sendMessage(message).setAllowedMentions(emptySet()).queue(null, ERROR_HANDLER)
         }
     }
@@ -335,6 +337,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
     private suspend fun onMessagePollVoteRemove(event: MessagePollVoteRemoveEvent) {}
 
     private companion object {
+        private val LOGGER = LoggerFactory.getLogger(LoggingListener::class.java)
         private val ERROR_HANDLER = ErrorHandler().ignore(
             ErrorResponse.MISSING_ACCESS, ErrorResponse.MISSING_PERMISSIONS, ErrorResponse.UNKNOWN_CHANNEL
         )

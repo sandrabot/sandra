@@ -86,7 +86,7 @@ class ReadyListener(private val sandra: Sandra) : CoroutineEventListener {
         val guilds = "%,d".format(sandra.shards.guildCache.size())
         val members = "%,d".format(sandra.shards.guildCache.sumOf { it.memberCount })
         LOGGER.info("Shard ${shardInfo.shardString} has completed all additional tasks, ready to serve $guilds guilds")
-        LOGGER.info("At the time of writing, these guilds have reported a total count of $members members")
+        LOGGER.info("Available guilds have reported a total count of $members members")
         // this is the last ready event we will ever care about, so we don't need this listener anymore
         sandra.shards.removeEventListener(this)
 
