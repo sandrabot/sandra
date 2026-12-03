@@ -137,7 +137,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
         if (isFeatureRestricted(sandra, guild.idLong, FeatureFlag.LOGGING)) return
         // filter channels that are subscribed to this event
         val channels = config.channels.filterValues {
-            eventType in it.loggingEventsEnabled || EventType.ALL in it.loggingEventsEnabled
+            eventType in it.eventsEnabled || EventType.ALL in it.eventsEnabled
         }.takeUnless { it.isEmpty() } ?: return // we can stop here if nobody is actually subscribed
         // determine if we can provide the audit log entry
         val auditEntry = if (actionType != null && guild.selfMember.hasPermission(Permission.VIEW_AUDIT_LOGS)) {

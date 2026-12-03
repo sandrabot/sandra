@@ -27,7 +27,7 @@ import kotlinx.serialization.Serializable
 data class ChannelConfig(override val id: Long) : Configuration() {
 
     @SerialName("events")
-    val loggingEventsEnabled = mutableSetOf<EventType>()
+    val eventsEnabled = mutableSetOf<EventType>()
 
     @SerialName("experience")
     var experienceEnabled: Boolean = true
