@@ -21,10 +21,7 @@ import com.sandrabot.sandra.constants.Emojis
 import com.sandrabot.sandra.constants.EventType
 import com.sandrabot.sandra.constants.FeatureFlag
 import com.sandrabot.sandra.entities.LocaleContext
-import com.sandrabot.sandra.utils.format
-import com.sandrabot.sandra.utils.getDefaultReason
-import com.sandrabot.sandra.utils.getSomeone
-import com.sandrabot.sandra.utils.isFeatureRestricted
+import com.sandrabot.sandra.utils.*
 import dev.minn.jda.ktx.coroutines.await
 import dev.minn.jda.ktx.events.CoroutineEventListener
 import dev.minn.jda.ktx.messages.MessageCreate
@@ -261,8 +258,24 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
 
     private suspend fun onGuildInviteCreate(event: GuildInviteCreateEvent) =
         sendEventMessage(event.guild, EventType.INVITE, ActionType.INVITE_CREATE) { entry, context ->
+            val parts = mutableListOf<String>()
+            // determine if this invite has an expiration date
+            if (event.invite.maxAge > 0) {
+                // add the expiration timestamp to the message parts
+                parts += "<t:${event.invite.timeCreated.toEpochSecond() + event.invite.maxAge}:R>"
+            }
+            // determine if this invite has limited uses
+            if (event.invite.maxUses > 0) {
+                val tense = context.getPhrase(if (event.invite.maxUses == 1) "use" else "uses")
+                val phrase = "${context.getPhrase("after")} ${event.invite.maxUses.format()} $tense"
+                // when both conditions are true, join the phrases with a conjunction
+                parts += if (parts.isEmpty()) phrase else "${context.getPhrase("or")} $phrase"
+            }
+            // when there's no conditions, the invite never expires
+            if (parts.isEmpty()) parts += "**${context.getPhrase("never")}**"
+            // determine who created the invite, to the best of our ability
             val someone = entry?.user ?: context.getSomeone()
-            context["invite_create", someone, event.channel, event.invite.code]
+            context["invite_create", someone, event.channel, event.invite.code, parts.joinToString()]
         }
 
     private suspend fun onGuildInviteDelete(event: GuildInviteDeleteEvent) =

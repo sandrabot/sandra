@@ -93,6 +93,11 @@ fun LocaleContext.getMissingPermissionError(permission: Permission, isSelf: Bool
 }
 
 /**
+ * Retrieve a specific phrase, useful for tense variations or one-word strings.
+ */
+fun LocaleContext.getPhrase(phrase: String) = getAny("core.phrases.$phrase")
+
+/**
  * Retrieve the localized string for "someone", useful when we don't know who did it.
  */
 fun LocaleContext.getSomeone() = getAny("core.phrases.someone")
