@@ -22,6 +22,8 @@ import com.sandrabot.sandra.constants.EventType
 import com.sandrabot.sandra.constants.FeatureFlag
 import com.sandrabot.sandra.entities.LocaleContext
 import com.sandrabot.sandra.utils.format
+import com.sandrabot.sandra.utils.getDefaultReason
+import com.sandrabot.sandra.utils.getSomeone
 import com.sandrabot.sandra.utils.isFeatureRestricted
 import dev.minn.jda.ktx.coroutines.await
 import dev.minn.jda.ktx.events.CoroutineEventListener
@@ -217,71 +219,71 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
 
     private suspend fun onEmojiAdded(event: EmojiAddedEvent) =
         sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_CREATE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getAny("core.phrases.someone")
+            val someone = entry?.user?.asMention ?: context.getSomeone()
             context["emoji_create", someone, event.emoji.asMention, event.emoji.name]
         }
 
     private suspend fun onEmojiRemoved(event: EmojiRemovedEvent) =
         sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_DELETE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getAny("core.phrases.someone")
+            val someone = entry?.user?.asMention ?: context.getSomeone()
             context["emoji_delete", someone, event.emoji.name]
         }
 
     private suspend fun onEmojiUpdateName(event: EmojiUpdateNameEvent) =
         sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_UPDATE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getAny("core.phrases.someone")
+            val someone = entry?.user?.asMention ?: context.getSomeone()
             context["emoji_rename", someone, event.emoji.asMention, event.newName, event.oldName]
         }
 
     private suspend fun onGuildStickerAdded(event: GuildStickerAddedEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_CREATE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getAny("core.phrases.someone")
+            val someone = entry?.user?.asMention ?: context.getSomeone()
             context["sticker_create", someone, event.sticker.name]
         }
 
     private suspend fun onGuildStickerRemoved(event: GuildStickerRemovedEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_DELETE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getAny("core.phrases.someone")
+            val someone = entry?.user?.asMention ?: context.getSomeone()
             context["sticker_delete", someone, event.sticker.name]
         }
 
     private suspend fun onGuildStickerUpdateName(event: GuildStickerUpdateNameEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_UPDATE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getAny("core.phrases.someone")
+            val someone = entry?.user?.asMention ?: context.getSomeone()
             context["sticker_rename", someone, event.newValue, event.oldValue]
         }
 
     private suspend fun onGuildStickerUpdateDescription(event: GuildStickerUpdateDescriptionEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_UPDATE, provider = { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getAny("core.phrases.someone")
+            val someone = entry?.user?.asMention ?: context.getSomeone()
             context["sticker_description", someone, event.sticker.name]
         })
 
     private suspend fun onGuildInviteCreate(event: GuildInviteCreateEvent) =
         sendEventMessage(event.guild, EventType.INVITE, ActionType.INVITE_CREATE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getAny("core.phrases.someone")
+            val someone = entry?.user?.asMention ?: context.getSomeone()
             context["invite_create", someone, event.channel.asMention, event.invite.code]
         }
 
     private suspend fun onGuildInviteDelete(event: GuildInviteDeleteEvent) =
         sendEventMessage(event.guild, EventType.INVITE, ActionType.INVITE_DELETE, Emojis.UNINVITE) { entry, context ->
             if (entry != null) {
-                val someone = entry.user?.asMention ?: context.getAny("core.phrases.someone")
+                val someone = entry.user?.asMention ?: context.getSomeone()
                 context["invite_delete", someone, event.channel.asMention, event.code]
             } else context["invite_expire", event.channel.asMention, event.code]
         }
 
     private suspend fun onGuildBan(event: GuildBanEvent) =
         sendEventMessage(event.guild, EventType.BAN, ActionType.BAN) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getAny("core.phrases.someone")
-            val reason = entry?.reason ?: context.getAny("core.phrases.default_reason")
+            val someone = entry?.user?.asMention ?: context.getSomeone()
+            val reason = entry?.reason ?: context.getDefaultReason()
             context["ban", someone, event.user.asMention, event.user.id, reason]
         }
 
     private suspend fun onGuildUnban(event: GuildUnbanEvent) =
         sendEventMessage(event.guild, EventType.BAN, ActionType.UNBAN) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getAny("core.phrases.someone")
-            val reason = entry?.reason ?: context.getAny("core.phrases.default_reason")
+            val someone = entry?.user?.asMention ?: context.getSomeone()
+            val reason = entry?.reason ?: context.getDefaultReason()
             context["unban", someone, event.user.asMention, event.user.id, reason]
         }
 
@@ -295,8 +297,8 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
     private suspend fun onGuildMemberRemove(event: GuildMemberRemoveEvent) {
         sendEventMessage(event.guild, EventType.MEMBER, ActionType.KICK, Emojis.LEAVE) { entry, context ->
             if (entry != null && entry.targetIdLong == event.user.idLong) {
-                val someone = entry.user?.asMention ?: context.getAny("core.phrases.someone")
-                val reason = entry.reason ?: context.getAny("core.phrases.default_reason")
+                val someone = entry.user?.asMention ?: context.getSomeone()
+                val reason = entry.reason ?: context.getDefaultReason()
                 context["kick", someone, event.user.asMention, event.user.id, reason]
             } else {
                 val formatted = event.member?.takeIf { it.hasTimeJoined() }?.let {
