@@ -25,7 +25,6 @@ import com.sandrabot.sandra.utils.*
 import dev.minn.jda.ktx.coroutines.await
 import dev.minn.jda.ktx.events.CoroutineEventListener
 import dev.minn.jda.ktx.messages.MessageCreate
-import io.ktor.util.date.*
 import kotlinx.coroutines.delay
 import net.dv8tion.jda.api.Permission
 import net.dv8tion.jda.api.audit.ActionType
@@ -143,7 +142,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
             try { // attempt to retrieve the latest audit log entry for this action type
                 guild.retrieveAuditLogs().type(actionType).limit(1).await().firstOrNull()?.takeUnless {
                     // only accept the latest entry if it was created within the last second
-                    getTimeMillis() - it.timeCreated.toInstant().toEpochMilli() > 1_000
+                    System.currentTimeMillis() - it.timeCreated.toInstant().toEpochMilli() > 1_000
                 }
             } catch (_: ErrorResponseException) {
                 null // nothing we can really do if this fails
@@ -166,7 +165,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
         guild: Guild, eventType: EventType, actionType: ActionType?, emoji: String? = null,
         provider: (AuditLogEntry?, LocaleContext) -> String,
     ) = sendEvent(guild, eventType, actionType) { entry ->
-        val now = getTimeMillis() / 1_000 // current time in seconds
+        val now = System.currentTimeMillis() / 1_000 // current time in seconds
         val content = provider(entry, LocaleContext(guild.locale, "logging"))
         MessageCreate("${emoji ?: eventType.emoji} <t:$now:T> <t:$now:R> $content")
     }
@@ -318,7 +317,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
                 context["kick", someone, event.user, event.user.id, reason]
             } else {
                 val formatted = event.member?.takeIf { it.hasTimeJoined() }?.let {
-                    (getTimeMillis() / 1000 - it.timeJoined.toEpochSecond()).seconds.format()
+                    (System.currentTimeMillis() / 1_000 - it.timeJoined.toEpochSecond()).seconds.format()
                 } ?: "*${context.getAny("core.phrases.some_time")}*"
                 context["member_leave", event.user, event.user.id, formatted]
             }
