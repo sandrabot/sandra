@@ -87,7 +87,7 @@ class Evaluate : Command(guildOnly = true) {
         val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
             handleResult(reply, "**unknown** with unhandled exception", throwable.stackTraceToString())
         }
-        // finally update the bindings and evaluate the full script
+        // update the bindings and evaluate the full script
         updateEngineBindings(event, sandra)
         val (result, duration) = evaluate(allImports + snippet, exceptionHandler)
         if (result == null) {
@@ -127,7 +127,6 @@ class Evaluate : Command(guildOnly = true) {
     private fun updateEngineBindings(messageEvent: MessageReceivedEvent, sandra: Sandra) {
         val guildConfig = sandra.config.getGuild(messageEvent.guild.idLong)
         scriptEngine.getBindings(ScriptContext.ENGINE_SCOPE).apply {
-            remove("kotlin.script.state")
             put("event", messageEvent)
             put("guild", messageEvent.guild)
             put("id", messageEvent.guild.id)

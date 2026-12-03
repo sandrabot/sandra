@@ -18,6 +18,7 @@ package com.sandrabot.sandra.managers
 
 import com.sandrabot.sandra.config.RedisConfig
 import redis.clients.jedis.DefaultJedisClientConfig
+import redis.clients.jedis.MaintenanceNotificationsConfig
 import redis.clients.jedis.RedisClient
 
 /**
@@ -31,7 +32,9 @@ class RedisManager(config: RedisConfig) {
         val clientConfig = DefaultJedisClientConfig.builder()
             .user(config.user).password(config.password)
             .database(config.database).clientName("sandra").build()
-        client = RedisClient.builder().hostAndPort(config.host, config.port).clientConfig(clientConfig).build()
+        client = RedisClient.builder().hostAndPort(config.host, config.port)
+            .maintenanceNotifications(MaintenanceNotificationsConfig.DISABLED)
+            .clientConfig(clientConfig).build()
     }
 
     fun shutdown(): Unit = client.close()
