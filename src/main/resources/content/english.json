@@ -463,9 +463,9 @@
     }
   },
   "logging": {
-    "emoji_create": "%1$s created an emoji %2$s named **%3$s**",
+    "emoji_create": "%1$s created an emoji named **%2$s**",
     "emoji_delete": "%1$s deleted an emoji named **%2$s**",
-    "emoji_rename": "%1$s renamed an emoji %2$s to **%3$s** (was **%4$s**)",
+    "emoji_rename": "%1$s renamed an emoji to **%2$s** (was **%3$s**)",
     "invite_create": "%1$s created an invite to %2$s (**%3$s**) that expires %4$s",
     "invite_delete": "%1$s deleted an invite to %2$s (**%3$s**)",
     "invite_expire": "an invite to %1$s (**%2$s**) has expired",

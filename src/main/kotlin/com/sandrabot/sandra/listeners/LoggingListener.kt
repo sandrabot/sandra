@@ -215,11 +215,12 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
             }
         }
 
-    private suspend fun onEmojiAdded(event: EmojiAddedEvent) =
-        sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_CREATE) { entry, context ->
-            val someone = entry?.user ?: context.getSomeone()
-            context["emoji_create", someone, event.emoji, event.emoji.name]
-        }
+    private suspend fun onEmojiAdded(event: EmojiAddedEvent) = sendEventMessage(
+        event.guild, EventType.EMOJI, ActionType.EMOJI_CREATE, event.emoji.asMention
+    ) { entry, context ->
+        val someone = entry?.user ?: context.getSomeone()
+        context["emoji_create", someone, event.emoji.name]
+    }
 
     private suspend fun onEmojiRemoved(event: EmojiRemovedEvent) =
         sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_DELETE) { entry, context ->
@@ -227,11 +228,12 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
             context["emoji_delete", someone, event.emoji.name]
         }
 
-    private suspend fun onEmojiUpdateName(event: EmojiUpdateNameEvent) =
-        sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_UPDATE) { entry, context ->
-            val someone = entry?.user ?: context.getSomeone()
-            context["emoji_rename", someone, event.emoji, event.newValue, event.oldValue]
-        }
+    private suspend fun onEmojiUpdateName(event: EmojiUpdateNameEvent) = sendEventMessage(
+        event.guild, EventType.EMOJI, ActionType.EMOJI_UPDATE, event.emoji.asMention
+    ) { entry, context ->
+        val someone = entry?.user ?: context.getSomeone()
+        context["emoji_rename", someone, event.newValue, event.oldValue]
+    }
 
     private suspend fun onGuildStickerAdded(event: GuildStickerAddedEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_CREATE) { entry, context ->
@@ -318,7 +320,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
             } else {
                 val formatted = event.member?.takeIf { it.hasTimeJoined() }?.let {
                     (System.currentTimeMillis() / 1_000 - it.timeJoined.toEpochSecond()).seconds.format()
-                } ?: "*${context.getAny("core.phrases.some_time")}*"
+                } ?: "*${context.getPhrase("some_time")}*"
                 context["member_leave", event.user, event.user.id, formatted]
             }
         }
