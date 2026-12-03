@@ -154,7 +154,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
         // generate the message content for this log event
         val message = provider(auditEntry)
         // send the message to each subscriber
-        for (id in channels.keys) {
+        for (id in channels.keys.take(3)) { // prevent spam, only allow 3 subscribers per guild per event
             // remove stale channel data if the channel doesn't exist anymore
             val channel = guild.getGuildChannelById(id) ?: config.channels.remove(id)
             // verify that messages can be sent to this channel
@@ -167,7 +167,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
         guild: Guild, eventType: EventType, actionType: ActionType?, emoji: String? = null,
         provider: (AuditLogEntry?, LocaleContext) -> String,
     ) = sendEvent(guild, eventType, actionType) { entry ->
-        val now = getTimeMillis() / 1000
+        val now = getTimeMillis() / 1_000 // current time in seconds
         val content = provider(entry, LocaleContext(guild.locale, "logging"))
         MessageCreate("${emoji ?: eventType.emoji} <t:$now:T> <t:$now:R> $content")
     }
@@ -219,95 +219,93 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
 
     private suspend fun onEmojiAdded(event: EmojiAddedEvent) =
         sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_CREATE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getSomeone()
-            context["emoji_create", someone, event.emoji.asMention, event.emoji.name]
+            val someone = entry?.user ?: context.getSomeone()
+            context["emoji_create", someone, event.emoji, event.emoji.name]
         }
 
     private suspend fun onEmojiRemoved(event: EmojiRemovedEvent) =
         sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_DELETE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone()
             context["emoji_delete", someone, event.emoji.name]
         }
 
     private suspend fun onEmojiUpdateName(event: EmojiUpdateNameEvent) =
         sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_UPDATE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getSomeone()
-            context["emoji_rename", someone, event.emoji.asMention, event.newName, event.oldName]
+            val someone = entry?.user ?: context.getSomeone()
+            context["emoji_rename", someone, event.emoji, event.newName, event.oldName]
         }
 
     private suspend fun onGuildStickerAdded(event: GuildStickerAddedEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_CREATE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone()
             context["sticker_create", someone, event.sticker.name]
         }
 
     private suspend fun onGuildStickerRemoved(event: GuildStickerRemovedEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_DELETE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone()
             context["sticker_delete", someone, event.sticker.name]
         }
 
     private suspend fun onGuildStickerUpdateName(event: GuildStickerUpdateNameEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_UPDATE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone()
             context["sticker_rename", someone, event.newValue, event.oldValue]
         }
 
     private suspend fun onGuildStickerUpdateDescription(event: GuildStickerUpdateDescriptionEvent) =
-        sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_UPDATE, provider = { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getSomeone()
+        sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_UPDATE) { entry, context ->
+            val someone = entry?.user ?: context.getSomeone()
             context["sticker_description", someone, event.sticker.name]
-        })
+        }
 
     private suspend fun onGuildInviteCreate(event: GuildInviteCreateEvent) =
         sendEventMessage(event.guild, EventType.INVITE, ActionType.INVITE_CREATE) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getSomeone()
-            context["invite_create", someone, event.channel.asMention, event.invite.code]
+            val someone = entry?.user ?: context.getSomeone()
+            context["invite_create", someone, event.channel, event.invite.code]
         }
 
     private suspend fun onGuildInviteDelete(event: GuildInviteDeleteEvent) =
         sendEventMessage(event.guild, EventType.INVITE, ActionType.INVITE_DELETE, Emojis.UNINVITE) { entry, context ->
             if (entry != null) {
-                val someone = entry.user?.asMention ?: context.getSomeone()
-                context["invite_delete", someone, event.channel.asMention, event.code]
-            } else context["invite_expire", event.channel.asMention, event.code]
+                val someone = entry.user ?: context.getSomeone()
+                context["invite_delete", someone, event.channel, event.code]
+            } else context["invite_expire", event.channel, event.code]
         }
 
     private suspend fun onGuildBan(event: GuildBanEvent) =
         sendEventMessage(event.guild, EventType.BAN, ActionType.BAN) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone()
             val reason = entry?.reason ?: context.getDefaultReason()
-            context["ban", someone, event.user.asMention, event.user.id, reason]
+            context["ban", someone, event.user, event.user.id, reason]
         }
 
     private suspend fun onGuildUnban(event: GuildUnbanEvent) =
         sendEventMessage(event.guild, EventType.BAN, ActionType.UNBAN) { entry, context ->
-            val someone = entry?.user?.asMention ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone()
             val reason = entry?.reason ?: context.getDefaultReason()
-            context["unban", someone, event.user.asMention, event.user.id, reason]
+            context["unban", someone, event.user, event.user.id, reason]
         }
 
-    private suspend fun onGuildMemberJoin(event: GuildMemberJoinEvent) {
+    private suspend fun onGuildMemberJoin(event: GuildMemberJoinEvent) =
         sendEventMessage(event.guild, EventType.MEMBER, null, Emojis.JOIN) { _, context ->
             val timestamp = event.user.timeCreated.toEpochSecond()
-            context["member_join", event.user.asMention, event.user.id, "<t:$timestamp:R>"]
+            context["member_join", event.user, event.user.id, "<t:$timestamp:R>"]
         }
-    }
 
-    private suspend fun onGuildMemberRemove(event: GuildMemberRemoveEvent) {
+    private suspend fun onGuildMemberRemove(event: GuildMemberRemoveEvent) =
         sendEventMessage(event.guild, EventType.MEMBER, ActionType.KICK, Emojis.LEAVE) { entry, context ->
             if (entry != null && entry.targetIdLong == event.user.idLong) {
-                val someone = entry.user?.asMention ?: context.getSomeone()
+                val someone = entry.user ?: context.getSomeone()
                 val reason = entry.reason ?: context.getDefaultReason()
-                context["kick", someone, event.user.asMention, event.user.id, reason]
+                context["kick", someone, event.user, event.user.id, reason]
             } else {
                 val formatted = event.member?.takeIf { it.hasTimeJoined() }?.let {
                     (getTimeMillis() / 1000 - it.timeJoined.toEpochSecond()).seconds.format()
                 } ?: "*${context.getAny("core.phrases.some_time")}*"
-                context["member_leave", event.user.asMention, event.user.id, formatted]
+                context["member_leave", event.user, event.user.id, formatted]
             }
         }
-    }
 
     private suspend fun onGuildMemberRoleAdd(event: GuildMemberRoleAddEvent) {}
     private suspend fun onGuildMemberRoleRemove(event: GuildMemberRoleRemoveEvent) {}
