@@ -175,6 +175,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
     private suspend fun onAutoModRuleDelete(event: AutoModRuleDeleteEvent) {}
     private suspend fun onAutoModRuleUpdate(event: AutoModRuleUpdateEvent) {}
 
+    // TODO review this implementation, prone to misrepresenting the context
     private suspend fun onUpdateSecurityActions(event: GuildUpdateSecurityIncidentActionsEvent) =
         sendEventMessage(event.guild, EventType.SECURITY, null) { _, context ->
             val oldValues = mapOf(
@@ -195,6 +196,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
             }
         }
 
+    // TODO review this implementation, prone to misrepresenting the context
     private suspend fun onUpdateSecurityDetections(event: GuildUpdateSecurityIncidentDetectionsEvent) =
         sendEventMessage(event.guild, EventType.SECURITY, null) { _, context ->
             val oldValues = mapOf(
@@ -218,44 +220,44 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
     private suspend fun onEmojiAdded(event: EmojiAddedEvent) = sendEventMessage(
         event.guild, EventType.EMOJI, ActionType.EMOJI_CREATE, event.emoji.asMention
     ) { entry, context ->
-        val someone = entry?.user ?: context.getSomeone()
+        val someone = entry?.user ?: context.getSomeone().italics()
         context["emoji_create", someone, event.emoji.name]
     }
 
     private suspend fun onEmojiRemoved(event: EmojiRemovedEvent) =
         sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_DELETE) { entry, context ->
-            val someone = entry?.user ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone().italics()
             context["emoji_delete", someone, event.emoji.name]
         }
 
     private suspend fun onEmojiUpdateName(event: EmojiUpdateNameEvent) = sendEventMessage(
         event.guild, EventType.EMOJI, ActionType.EMOJI_UPDATE, event.emoji.asMention
     ) { entry, context ->
-        val someone = entry?.user ?: context.getSomeone()
+        val someone = entry?.user ?: context.getSomeone().italics()
         context["emoji_rename", someone, event.newValue, event.oldValue]
     }
 
     private suspend fun onGuildStickerAdded(event: GuildStickerAddedEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_CREATE) { entry, context ->
-            val someone = entry?.user ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone().italics()
             context["sticker_create", someone, event.sticker.name]
         }
 
     private suspend fun onGuildStickerRemoved(event: GuildStickerRemovedEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_DELETE) { entry, context ->
-            val someone = entry?.user ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone().italics()
             context["sticker_delete", someone, event.sticker.name]
         }
 
     private suspend fun onGuildStickerUpdateName(event: GuildStickerUpdateNameEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_UPDATE) { entry, context ->
-            val someone = entry?.user ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone().italics()
             context["sticker_rename", someone, event.newValue, event.oldValue]
         }
 
     private suspend fun onGuildStickerUpdateDescription(event: GuildStickerUpdateDescriptionEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_UPDATE) { entry, context ->
-            val someone = entry?.user ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone().italics()
             if (event.newValue.isEmpty()) {
                 context["sticker_description_remove", someone, event.sticker.name, event.oldValue]
             } else context["sticker_description", someone, event.sticker.name, event.newValue]
@@ -279,28 +281,28 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
             // when there's no conditions, the invite never expires
             if (parts.isEmpty()) parts += "**${context.getPhrase("never")}**"
             // determine who created the invite, to the best of our ability
-            val someone = entry?.user ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone().italics()
             context["invite_create", someone, event.channel, event.invite.code, parts.joinToString()]
         }
 
     private suspend fun onGuildInviteDelete(event: GuildInviteDeleteEvent) =
         sendEventMessage(event.guild, EventType.INVITE, ActionType.INVITE_DELETE, Emojis.UNINVITE) { entry, context ->
             if (entry != null) {
-                val someone = entry.user ?: context.getSomeone()
+                val someone = entry.user ?: context.getSomeone().italics()
                 context["invite_delete", someone, event.channel, event.code]
             } else context["invite_expire", event.channel, event.code]
         }
 
     private suspend fun onGuildBan(event: GuildBanEvent) =
         sendEventMessage(event.guild, EventType.BAN, ActionType.BAN) { entry, context ->
-            val someone = entry?.user ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone().italics()
             val reason = entry?.reason ?: context.getDefaultReason()
             context["ban", someone, event.user, event.user.id, reason]
         }
 
     private suspend fun onGuildUnban(event: GuildUnbanEvent) =
         sendEventMessage(event.guild, EventType.BAN, ActionType.UNBAN) { entry, context ->
-            val someone = entry?.user ?: context.getSomeone()
+            val someone = entry?.user ?: context.getSomeone().italics()
             val reason = entry?.reason ?: context.getDefaultReason()
             context["unban", someone, event.user, event.user.id, reason]
         }
@@ -314,7 +316,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
     private suspend fun onGuildMemberRemove(event: GuildMemberRemoveEvent) =
         sendEventMessage(event.guild, EventType.MEMBER, ActionType.KICK, Emojis.LEAVE) { entry, context ->
             if (entry != null && entry.targetIdLong == event.user.idLong) {
-                val someone = entry.user ?: context.getSomeone()
+                val someone = entry.user ?: context.getSomeone().italics()
                 val reason = entry.reason ?: context.getDefaultReason()
                 context["kick", someone, event.user, event.user.id, reason]
             } else {

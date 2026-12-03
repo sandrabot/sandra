@@ -27,6 +27,12 @@ private val DOUBLE_REGEX = Regex("""[,.]""")
 private val DECIMAL_REGEX = Regex("""(\d+\.\d{2})\d+(.*)""")
 private val SPACE_REGEX = Regex("""\s+""")
 
+fun String.bold() = "**${this}**"
+fun String.italics() = "_${this}_"
+fun String.underline() = "__${this}__"
+fun String.spoiler() = "||${this}||"
+fun String.strike() = "~~${this}~~"
+
 fun String.escape(single: Boolean = true): String = MarkdownSanitizer.escape(this, single)
 fun String.sanitize(): String = MarkdownSanitizer.sanitize(this)
 fun String.removeExtraSpaces(): String = replace(SPACE_REGEX, " ").trim()
