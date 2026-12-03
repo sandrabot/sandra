@@ -1,11 +1,11 @@
 /*
- * Copyright 2017-2026 Avery Carroll and Logan Devecka
+ * Copyright 2026 Avery Carroll, Logan Devecka, and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -30,6 +30,7 @@ object Emojis {
     const val FAILURE = "<:failure:1278461668728504380>"
     const val FOLDER = "<:folder:1471993647737208934>"
     const val FUN = "<:fun:1278461721349984268>"
+    const val IMAGE = "<:image:1472841835214012443>"
     const val INFO = "<:info:1278461761858834613>"
     const val INVITE = "<:invite:1471969124786901165>"
     const val JOIN = "<:join:1278461800312213637>"

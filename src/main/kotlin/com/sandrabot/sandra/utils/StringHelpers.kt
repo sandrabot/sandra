@@ -1,11 +1,11 @@
 /*
- * Copyright 2017-2024 Avery Carroll and Logan Devecka
+ * Copyright 2026 Avery Carroll, Logan Devecka, and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+@file:Suppress("unused")
 
 package com.sandrabot.sandra.utils
 
@@ -26,6 +28,12 @@ private val DIGIT_REGEX = Regex("""\d+""")
 private val DOUBLE_REGEX = Regex("""[,.]""")
 private val DECIMAL_REGEX = Regex("""(\d+\.\d{2})\d+(.*)""")
 private val SPACE_REGEX = Regex("""\s+""")
+
+fun String.bold() = "**${this}**"
+fun String.italics() = "_${this}_"
+fun String.underline() = "__${this}__"
+fun String.spoiler() = "||${this}||"
+fun String.strike() = "~~${this}~~"
 
 fun String.escape(single: Boolean = true): String = MarkdownSanitizer.escape(this, single)
 fun String.sanitize(): String = MarkdownSanitizer.sanitize(this)

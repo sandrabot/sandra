@@ -76,6 +76,9 @@ data class GuildConfig(override val id: Long) : Configuration() {
     @SerialName("last_downvote")
     var lastDownvoteEmoji: String? = null
 
+    @SerialName("logging")
+    var loggingEnabled: Boolean = false
+
     fun getChannel(id: Long): ChannelConfig = channels.getOrPut(id) { ChannelConfig(id) }
     fun getMember(id: Long): MemberConfig = members.getOrPut(id) { MemberConfig(id) }
 

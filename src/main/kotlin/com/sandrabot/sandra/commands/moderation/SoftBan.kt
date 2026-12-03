@@ -20,6 +20,7 @@ import com.sandrabot.sandra.constants.Emojis
 import com.sandrabot.sandra.entities.Command
 import com.sandrabot.sandra.events.CommandEvent
 import com.sandrabot.sandra.events.asEphemeral
+import com.sandrabot.sandra.utils.getDefaultReason
 import com.sandrabot.sandra.utils.sanitize
 import dev.minn.jda.ktx.coroutines.await
 import dev.minn.jda.ktx.events.await
@@ -55,7 +56,7 @@ class SoftBan : Command(
         event.deferReply(ephemeral = isQuiet).queue()
         // check the banlist to see if the target user is already banned
         event.guild!!.retrieveBan(targetUser).onErrorMap { null }.await()?.let { userBan ->
-            val realReason = userBan.reason?.sanitize() ?: event.get("default_reason")
+            val realReason = userBan.reason?.sanitize() ?: event.localeContext.getDefaultReason()
             event.replyEmoji(Emojis.BAN, event.get("already_banned", targetUser.name, realReason)).queue()
             return
         }
@@ -99,7 +100,7 @@ class SoftBan : Command(
             return
         }
 
-        val reason = event.arguments.text("reason") ?: event.get("default_reason")
+        val reason = event.arguments.text("reason") ?: event.localeContext.getDefaultReason()
         val realReason = event.get("reason", event.user.name, reason)
 
         var banNotification: Message? = null

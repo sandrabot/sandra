@@ -16,6 +16,7 @@
 
 package com.sandrabot.sandra.config
 
+import com.sandrabot.sandra.constants.EventType
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -24,6 +25,9 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class ChannelConfig(override val id: Long) : Configuration() {
+
+    @SerialName("events")
+    val eventsEnabled = mutableSetOf<EventType>()
 
     @SerialName("experience")
     var experienceEnabled: Boolean = true

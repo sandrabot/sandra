@@ -1,11 +1,11 @@
 /*
- * Copyright 2017-2026 Avery Carroll and Logan Devecka
+ * Copyright 2026 Avery Carroll, Logan Devecka, and contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -18,10 +18,7 @@ package com.sandrabot.sandra
 
 import com.sandrabot.sandra.api.ServerController
 import com.sandrabot.sandra.config.SandraConfig
-import com.sandrabot.sandra.listeners.GuildListener
-import com.sandrabot.sandra.listeners.InteractionListener
-import com.sandrabot.sandra.listeners.MessageListener
-import com.sandrabot.sandra.listeners.ReadyListener
+import com.sandrabot.sandra.listeners.*
 import com.sandrabot.sandra.managers.*
 import com.sandrabot.sandra.services.BotListService
 import dev.minn.jda.ktx.events.CoroutineEventManager
@@ -60,6 +57,7 @@ class Sandra(val settings: SandraConfig, val redis: RedisManager) {
         addEventListeners(
             GuildListener(this@Sandra),
             InteractionListener(this@Sandra),
+            LoggingListener(this@Sandra),
             MessageListener(this@Sandra),
             ReadyListener(this@Sandra),
         )

@@ -63,6 +63,11 @@ fun LocaleContext.getCommandUsage(command: Command) = command.arguments.joinToSt
 }
 
 /**
+ * Retrieve the localized default reason for auditable actions.
+ */
+fun LocaleContext.getDefaultReason() = getAny("core.phrases.default_reason")
+
+/**
  * Retrieve the localized interaction error message.
  */
 fun LocaleContext.getInteractionError() = getAny("core.interaction_error")
@@ -83,9 +88,19 @@ fun LocaleContext.getMissingArgumentError(command: Command, argument: Argument):
 fun LocaleContext.getMissingPermissionError(permission: Permission, isSelf: Boolean): String {
     val path = if (isSelf) "core.missing_self_permission" else "core.missing_user_permission"
     val name = getAny("core.permissions.${permission.translationKey}")
-    val context = getAny(if (permission.isChannel) "core.channel" else "core.server")
+    val context = getAny(if (permission.isChannel) "core.phrases.channel" else "core.phrases.server")
     return getAny(path, name, context)
 }
+
+/**
+ * Retrieve a specific phrase, useful for tense variations or one-word strings.
+ */
+fun LocaleContext.getPhrase(phrase: String) = getAny("core.phrases.$phrase")
+
+/**
+ * Retrieve the localized string for "someone", useful when we don't know who did it.
+ */
+fun LocaleContext.getSomeone() = getAny("core.phrases.someone")
 
 /**
  * Returns the translation key to retrieve a localized name for common permissions.
