@@ -231,7 +231,7 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
     private suspend fun onEmojiUpdateName(event: EmojiUpdateNameEvent) =
         sendEventMessage(event.guild, EventType.EMOJI, ActionType.EMOJI_UPDATE) { entry, context ->
             val someone = entry?.user ?: context.getSomeone()
-            context["emoji_rename", someone, event.emoji, event.newName, event.oldName]
+            context["emoji_rename", someone, event.emoji, event.newValue, event.oldValue]
         }
 
     private suspend fun onGuildStickerAdded(event: GuildStickerAddedEvent) =
@@ -255,7 +255,9 @@ class LoggingListener(val sandra: Sandra) : CoroutineEventListener {
     private suspend fun onGuildStickerUpdateDescription(event: GuildStickerUpdateDescriptionEvent) =
         sendEventMessage(event.guild, EventType.STICKER, ActionType.STICKER_UPDATE) { entry, context ->
             val someone = entry?.user ?: context.getSomeone()
-            context["sticker_description", someone, event.sticker.name]
+            if (event.newValue.isEmpty()) {
+                context["sticker_description_remove", someone, event.sticker.name, event.oldValue]
+            } else context["sticker_description", someone, event.sticker.name, event.newValue]
         }
 
     private suspend fun onGuildInviteCreate(event: GuildInviteCreateEvent) =

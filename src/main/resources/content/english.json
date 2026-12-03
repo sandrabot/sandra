@@ -478,7 +478,8 @@
     "sticker_create": "%1$s created a sticker named **%2$s**",
     "sticker_delete": "%1$s deleted a sticker named **%2$s**",
     "sticker_rename": "%1$s renamed a sticker to **%2$s** (was **%3$s**)",
-    "sticker_description": "%1$s updated the sticker description for **%2$s**",
+    "sticker_description": "%1$s updated the sticker description for **%2$s**: `%3$s`",
+    "sticker_description_remove": "%1$s removed the sticker description for **%2$s**: `%3$s`",
     "kick": "%1$s kicked %2$s (**%3$s**) from the server because: `%4$s`",
     "ban": "%1$s banned %2$s (**%3$s**) from the server because: `%4$s`",
     "unban": "%1$s unbanned %2$s (**%3$s**) from the server because: `%4$s`"
